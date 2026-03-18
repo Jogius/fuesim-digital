@@ -7,6 +7,10 @@ and this project does **not** adhere to [Semantic Versioning](https://semver.org
 
 ## [Unreleased]
 
+### Added
+
+- Add documentation for most features and integrate it with the software.
+
 ## [0.12.1] - 2026-05-21
 
 ### Fixed
