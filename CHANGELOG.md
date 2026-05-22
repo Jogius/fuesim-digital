@@ -7,6 +7,10 @@ and this project does **not** adhere to [Semantic Versioning](https://semver.org
 
 ## [Unreleased]
 
+### Fixed
+
+- Massively reduce the server start up time with many exercises.
+
 ## [0.12.1] - 2026-05-21
 
 ### Fixed
