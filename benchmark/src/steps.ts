@@ -1,7 +1,9 @@
-import type {
+import {
     ExerciseAction,
     ExerciseState,
     StateExport,
+    TechnicalChallenge,
+    UUID,
 } from 'fuesim-digital-shared';
 import {
     applyAction,
@@ -72,6 +74,11 @@ export class StepState {
      */
     // The key is used as the column-name in the table, therefore the weird name
     public readonly '#actions'?: number;
+
+    /**
+     *
+     */
+    public readonly benchmarkStateMachines?: number;
 
     public constructor(public readonly data: StateExport) {}
 }
@@ -187,7 +194,7 @@ export const steps: Step<StepState>[] = [
                     ][]
                 )
                     .map(([type, time]) => `${type}: ${time.toFixed(2)}ms`)
-                    .join(', ')
+                    .join('\n\t')
             );
             print(`\n`);
             return sortedTotalTimePerAction;
@@ -251,7 +258,7 @@ export const steps: Step<StepState>[] = [
                     ][]
                 )
                     .map(([type, amount]) => `${type}: ${amount}`)
-                    .join(', ')
+                    .join('\n\t')
             );
             return sortedNumberOfActionsPerType;
         },
@@ -261,4 +268,49 @@ export const steps: Step<StepState>[] = [
         '#actions',
         ({ freezeState }) => freezeState!.actionHistory.length
     ),
+    new CalculationStep(
+        'benchmarkStateMachines',
+        ({freezeState}) => {
+            print(`  benchmarkStateMachines: `);
+            const { actionHistory, initialState } = freezeState!;
+            const totalTimePerStateMachine: {
+                [key: UUID]: number
+            } = {};
+            let currentState = initialState;
+            for (const action of actionHistory) {
+                if (action.type !== '[Exercise] Tick') {
+                    reduceExerciseState(currentState, action);
+                    continue;
+                }
+
+                // eslint-disable-next-line @typescript-eslint/no-loop-func
+                const { value: newState, time } = benchmark(() =>
+                    reduceExerciseState(currentState, action)
+                );
+
+                currentState = newState;
+                totalTimePerAction[action.type] =
+                    (totalTimePerAction[action.type] ?? 0) + time;
+            }
+            const sortedTotalTimePerAction = sortObject(
+                totalTimePerAction,
+                ([, timeA], [, timeB]) => timeB! - timeA!
+            );
+            print(
+                // In the object are only entries we explicitly set -> no need to check for undefined
+                (
+                    Object.entries(sortedTotalTimePerAction) as [
+                        ExerciseAction['type'],
+                        number,
+                    ][]
+                )
+                    .map(([type, time]) => `${type}: ${time.toFixed(2)}ms`)
+                    .join('\n\t')
+            );
+            print(`\n`);
+
+            return 1;
+        },
+        false
+    )
 ];

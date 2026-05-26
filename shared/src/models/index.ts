@@ -13,6 +13,7 @@ export * from './patient-template.js';
 export * from './client-role.js';
 export * from './personnel.js';
 export * from './transfer-point.js';
+export * from './technical-challenge/index.js';
 export * from './vehicle.js';
 export * from './vehicle-template.js';
 export * from './viewport.js';
